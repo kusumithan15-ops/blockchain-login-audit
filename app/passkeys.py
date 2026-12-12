@@ -8,7 +8,8 @@ from webauthn import (
 from webauthn.helpers import bytes_to_base64url, base64url_to_bytes
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria, AuthenticatorAttachment,
-    UserVerificationRequirement, PublicKeyCredentialDescriptor,
+    UserVerificationRequirement, ResidentKeyRequirement,
+    PublicKeyCredentialDescriptor,
 )
 from .db import get_conn
 from .audit import record_event
@@ -37,7 +38,7 @@ def _log(username, event_type, success):
                  user_agent=request.headers.get("User-Agent", ""))
 
 
-# ---------- Enroll (must already be logged in) ----------
+# ---------- Enroll (must be logged in) ----------
 @pk.route("/register/options", methods=["POST"])
 def register_options():
     user = session.get("user")
@@ -52,6 +53,7 @@ def register_options():
         exclude_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(r["credential_id"])) for r in existing],
         authenticator_selection=AuthenticatorSelectionCriteria(
             authenticator_attachment=AuthenticatorAttachment.PLATFORM,
+            resident_key=ResidentKeyRequirement.REQUIRED,   # discoverable: no username needed at login
             user_verification=UserVerificationRequirement.REQUIRED,
         ),
     )
@@ -82,38 +84,28 @@ def register_verify():
     return jsonify(ok=True)
 
 
-# ---------- Login ----------
+# ---------- Login: fingerprint only ----------
 @pk.route("/login/options", methods=["POST"])
 def login_options():
-    username = (request.get_json(silent=True) or {}).get("username", "").strip()
-    with get_conn() as conn:
-        rows = conn.execute("SELECT credential_id FROM passkeys WHERE username=?", (username,)).fetchall()
-    if not rows:
-        return jsonify(error="No fingerprint enrolled for that user."), 404
     options = generate_authentication_options(
         rp_id=RP_ID,
-        allow_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(r["credential_id"])) for r in rows],
         user_verification=UserVerificationRequirement.REQUIRED,
     )
     session["pk_challenge"] = bytes_to_base64url(options.challenge)
-    session["pk_user"] = username
     return options_to_json(options), 200, {"Content-Type": "application/json"}
 
 
 @pk.route("/login/verify", methods=["POST"])
 def login_verify():
-    username = session.get("pk_user")
-    if not username or "pk_challenge" not in session:
-        return jsonify(error="Start again."), 400
     body = request.get_data(as_text=True)
+    username = None
     try:
         raw_id = json.loads(body)["rawId"]
         with get_conn() as conn:
-            row = conn.execute(
-                "SELECT * FROM passkeys WHERE credential_id=? AND username=?", (raw_id, username)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM passkeys WHERE credential_id=?", (raw_id,)).fetchone()
         if not row:
-            raise ValueError("Unknown fingerprint credential")
+            raise ValueError("This fingerprint is not enrolled")
+        username = row["username"]
         v = verify_authentication_response(
             credential=body,
             expected_challenge=base64url_to_bytes(session.pop("pk_challenge")),
@@ -122,11 +114,10 @@ def login_verify():
             credential_current_sign_count=row["sign_count"],
         )
     except Exception as e:
-        _log(username, "LOGIN_FINGERPRINT_FAILED", False)
+        _log(username or "unknown", "LOGIN_FINGERPRINT_FAILED", False)
         return jsonify(error=f"Fingerprint check failed: {e}"), 401
     with get_conn() as conn:
         conn.execute("UPDATE passkeys SET sign_count=? WHERE id=?", (v.new_sign_count, row["id"]))
-    session.pop("pk_user", None)
     session["user"] = username
     _log(username, "LOGIN_FINGERPRINT", True)
     return jsonify(ok=True)

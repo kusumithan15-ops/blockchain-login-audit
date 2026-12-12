@@ -38,18 +38,15 @@
         },
         clientExtensionResults: {},
       });
-      msg("Fingerprint enrolled. You can now log in with it.");
+      msg("Fingerprint enrolled. Next time, just tap LOGIN WITH FINGERPRINT.");
     } catch (e) { msg(e.message); }
   }
 
   async function login() {
     try {
-      const u = document.querySelector("input[name=username]").value.trim();
-      if (!u) return msg("Enter your user ID first.");
       msg("Touch your fingerprint sensor...");
-      const o = await post("/passkey/login/options", { username: u });
+      const o = await post("/passkey/login/options");
       o.challenge = b64uToBuf(o.challenge);
-      (o.allowCredentials || []).forEach(c => (c.id = b64uToBuf(c.id)));
       const c = await navigator.credentials.get({ publicKey: o });
       await post("/passkey/login/verify", {
         id: c.id, rawId: bufToB64u(c.rawId), type: c.type,
