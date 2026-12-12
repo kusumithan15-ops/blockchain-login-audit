@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Welcome, {{ user }}</h2>
-<p>You are logged in.</p>
-<a href="/logout">Log out</a>
+<div class="center">
+  <h1>Welcome, {{ user }}</h1>
+  <p class="subtitle">You are securely logged in</p>
+  <span class="badge">Session active</span>
+</div>
+<a class="btn" href="/logout">Log out</a>
 {% endblock %}

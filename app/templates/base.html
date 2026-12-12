@@ -1,16 +1,38 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login Audit System</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 60px auto; padding: 0 16px; }
-    input, button { width: 100%; padding: 10px; margin: 6px 0; box-sizing: border-box; }
-    .flash { background: #fff3cd; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
-  {% block content %}{% endblock %}
+  <div class="blocks">
+    <span style="left:8%;  width:40px; height:40px; animation-duration:14s; animation-delay:0s"></span>
+    <span style="left:22%; width:26px; height:26px; animation-duration:11s; animation-delay:3s"></span>
+    <span style="left:38%; width:56px; height:56px; animation-duration:18s; animation-delay:1s"></span>
+    <span style="left:55%; width:32px; height:32px; animation-duration:13s; animation-delay:5s"></span>
+    <span style="left:70%; width:48px; height:48px; animation-duration:16s; animation-delay:2s"></span>
+    <span style="left:85%; width:30px; height:30px; animation-duration:12s; animation-delay:6s"></span>
+    <span style="left:94%; width:44px; height:44px; animation-duration:17s; animation-delay:4s"></span>
+  </div>
+
+  <main class="card">
+    <svg class="logo" width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="64" y2="64">
+          <stop offset="0" stop-color="#22d3ee"/>
+          <stop offset="1" stop-color="#8b5cf6"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4 L56 14 V32 C56 46 46 56 32 60 C18 56 8 46 8 32 V14 Z"
+            stroke="url(#g)" stroke-width="3" fill="rgba(34,211,238,0.08)"/>
+      <path d="M21 33 L29 41 L44 24" stroke="url(#g)" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
