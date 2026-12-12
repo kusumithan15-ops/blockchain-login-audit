@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Register</h2>
+<form method="post">
+  <input name="username" placeholder="Username (3+ chars)" required>
+  <input name="password" type="password" placeholder="Password (8+ chars)" required>
+  <button type="submit">Create account</button>
+</form>
+<p>Have an account? <a href="/login">Log in</a></p>
+{% endblock %}
