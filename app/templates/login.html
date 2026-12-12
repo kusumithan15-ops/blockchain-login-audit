@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Login Audit System</h1>
-<p class="subtitle">Tamper-evident, blockchain-backed</p>
+<h2>AUTHENTICATE</h2>
+<p class="subtitle">Access is logged and verified on-chain</p>
 <form method="post">
-  <input name="username" placeholder="Username" required>
-  <input name="password" type="password" placeholder="Password" required>
-  <button type="submit">Log in</button>
+  <label>&gt; USER_ID</label>
+  <input name="username" placeholder="enter username" autocomplete="username" required>
+  <label>&gt; PASSPHRASE</label>
+  <input name="password" type="password" placeholder="enter password" autocomplete="current-password" required>
+  <button type="submit">LOGIN</button>
 </form>
 <p class="alt">No account? <a href="/register">Register</a></p>
 {% endblock %}
