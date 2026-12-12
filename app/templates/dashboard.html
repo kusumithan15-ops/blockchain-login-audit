@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block bodyclass %}login-page{% endblock %}
+{% block body %}
+<div class="dash">
+  <header class="dash-head">
+    <div>
+      <div class="eyebrow">// AUDIT CONSOLE</div>
+      <h1 class="dash-title">Login Activity &amp; Integrity</h1>
+    </div>
+    <div class="dash-actions">
+      <a class="btn" href="{{ url_for('main.dashboard') }}">&#8635; VERIFY NOW</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.index') }}">&larr; HOME</a>
+    </div>
+  </header>
+
+  {% if error %}
+    <div class="flash">Could not verify: {{ error }}. Is Ganache running and the contract deployed?</div>
+  {% else %}
+    <div class="stats">
+      <div class="stat s-VERIFIED"><b>{{ summary.get('VERIFIED', 0) }}</b><span>VERIFIED</span></div>
+      <div class="stat s-TAMPERED"><b>{{ summary.get('TAMPERED', 0) }}</b><span>TAMPERED</span></div>
+      <div class="stat s-CHAIN_BROKEN"><b>{{ summary.get('CHAIN_BROKEN', 0) }}</b><span>CHAIN BROKEN</span></div>
+      <div class="stat s-DELETED"><b>{{ summary.get('DELETED', 0) }}</b><span>DELETED</span></div>
+      <div class="stat s-NOT_ANCHORED"><b>{{ summary.get('NOT_ANCHORED', 0) }}</b><span>NOT ANCHORED</span></div>
+    </div>
+
+    {% set bad = results | rejectattr('status', 'equalto', 'VERIFIED') | list %}
+    {% if bad %}
+      <div class="alert-bar">&#9888; {{ bad | length }} suspicious record(s) detected. Investigate immediately.</div>
+    {% else %}
+      <div class="ok-bar">&#10003; All records match the blockchain.</div>
+    {% endif %}
+
+    <div class="table-wrap">
+      <table class="logs">
+        <thead>
+          <tr><th>ID</th><th>TIME (UTC)</th><th>USER</th><th>EVENT</th><th>IP</th><th>HASH</th><th>STATUS</th></tr>
+        </thead>
+        <tbody>
+        {% for r in results | sort(attribute='id', reverse=True) %}
+          <tr class="row-{{ r.status }}">
+            <td>{{ r.id }}</td>
+            <td>{{ (r.timestamp or '')[:19].replace('T', ' ') }}</td>
+            <td>{{ r.username }}</td>
+            <td>{{ r.event_type }}</td>
+            <td>{{ r.ip_address or '' }}</td>
+            <td class="hash">{{ (r.log_hash or '')[:10] }}...{{ (r.log_hash or '')[-6:] }}</td>
+            <td><span class="pill p-{{ r.status }}" title="{{ r.detail }}">{{ r.status.replace('_', ' ') }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="center">No events yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="subtitle">Hover a status badge for the reason. Every page load re-verifies against the blockchain.</p>
+  {% endif %}
+</div>
+{% endblock %}

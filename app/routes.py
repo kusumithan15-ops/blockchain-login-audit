@@ -55,3 +55,19 @@ def login():
 def logout():
     session.pop("user", None)
     return redirect(url_for("main.login"))
+
+
+from .verifier import verify_all
+
+
+@bp.route("/dashboard")
+def dashboard():
+    if "user" not in session:
+        return redirect(url_for("main.login"))
+    try:
+        results, summary = verify_all()
+        error = None
+    except Exception as e:
+        results, summary, error = [], {}, str(e)
+    return render_template("dashboard.html", user=session["user"],
+                           results=results, summary=summary, error=error)
