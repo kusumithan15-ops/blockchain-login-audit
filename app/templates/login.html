@@ -53,6 +53,7 @@
       <button type="submit">LOGIN</button>
     </form>
     <a class="btn btn-ghost" href="{{ url_for('main.register') }}">CREATE NEW IDENTITY &rarr;</a>
+    <button type="button" id="fp-login" class="btn-ghost" style="margin-top:14px">&#9757; LOGIN WITH FINGERPRINT</button><p id="fp-msg" class="subtitle" style="margin:10px 0 0"></p><script src="{{ url_for('static', filename='fingerprint.js') }}"></script>
 
     <div class="status">
       <span><span class="dot"></span>CHAIN ONLINE</span>

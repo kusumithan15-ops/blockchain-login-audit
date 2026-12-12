@@ -10,4 +10,6 @@ def create_app():
 
     from .routes import bp
     app.register_blueprint(bp)
+    from .passkeys import pk
+    app.register_blueprint(pk)
     return app

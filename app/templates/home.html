@@ -8,6 +8,7 @@
       <p class="subtitle">Welcome back, {{ user }}</p>
       <span class="badge">SESSION ACTIVE</span>
     </div>
+    <button type="button" id="fp-enroll" class="btn-ghost">&#9757; ENROLL FINGERPRINT</button><p id="fp-msg" class="subtitle" style="margin:10px 0 0"></p><script src="{{ url_for('static', filename='fingerprint.js') }}"></script>
     <a class="btn" href="{{ url_for('main.logout') }}">LOGOUT</a>
   </main>
 </div>

@@ -5,11 +5,14 @@ annotated-types==0.8.0
 attrs==26.1.0
 bitarray==3.12.5
 blinker==1.9.0
+cbor2==6.3.0
 certifi==2026.11.20
+cffi==2.1.1
 charset-normalizer==3.5.3
 ckzg==2.1.8
 click==8.5.1
 colorama==0.4.6
+cryptography==51.0.1
 cytoolz==1.2.0
 eth-abi==6.0.0
 eth-account==0.14.0
@@ -34,10 +37,14 @@ pluggy==1.7.0
 propcache==0.5.4
 py-ecc==8.0.0
 py-solc-x==2.1.0
+pyasn1==0.6.5
+pyasn1-modules==0.4.2
+pycparser==3.12
 pycryptodome==3.24.1
 pydantic==2.14.4
 pydantic-core==2.50.5
 pygments==2.21.0
+pyopenssl==26.5.1
 pytest==9.2.0
 python-dotenv==1.2.4
 pyunormalize==18.0.0
@@ -50,6 +57,7 @@ typing-extensions==4.16.0
 typing-inspection==0.4.5
 urllib3==2.8.0
 web3==8.0.0
+webauthn==3.0.1
 websockets==17.4
 werkzeug==3.1.9
 yarl==1.25.1
