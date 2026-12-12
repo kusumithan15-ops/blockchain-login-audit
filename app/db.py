@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS login_logs (
     user_agent TEXT,
     timestamp TEXT NOT NULL,
     prev_hash TEXT NOT NULL,
-    log_hash TEXT NOT NULL
+    log_hash TEXT NOT NULL,
+    anchored INTEGER NOT NULL DEFAULT 0
 );
 """
 
